@@ -15,3 +15,6 @@ frontend/dist/
 docs/
 # 2026-10-29 仓库重建时留下的坏 gitdir 指针，仅作留档
 *.broken.bak
+# UI 自动化临时报告与缓存
+.pytest_cache/
+ui-tests/reports/

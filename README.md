@@ -1,6 +1,17 @@
 # 企业采购与审批管理系统
 
+![CI](https://github.com/liping-qu/purchase-approval-system/actions/workflows/ci.yml/badge.svg)
+
 一个面向企业内部采购场景的前后端分离系统，覆盖「员工提交申请 → 部门负责人审批 → 采购下单 → 仓库入库 → 采购完成」的完整流程，附带用户、角色、部门、菜单、操作日志等基础管理模块。
+
+## 测试与质量保障
+
+| 测试层次 | 技术栈 | 覆盖范围与规模 | 运行方式 |
+| --- | --- | --- | --- |
+| 后端单元与契约测试 | JUnit 5 + Mockito + MockMvc | **87 个用例全部通过**，覆盖状态机迁移、CAS 并发冲突、幂等键、JWT 鉴权、参数校验、操作日志切面与 500 `traceId` 契约 | `mvn -f backend/pom.xml test` |
+| Web UI 自动化测试 | Python + Playwright + Page Object | 登录校验、路由守卫、采购申请创建/筛选、跨角色审批流转与审批留痕回显，失败自动截图与 Trace 留存（见 [`ui-tests/`](ui-tests/README.md)） | `cd ui-tests && pytest` |
+| 接口自动化测试（独立仓库） | Python + pytest + requests + Allure | 5 角色 RBAC 权限矩阵、YAML 数据驱动边界校验、全流程闭环、幂等与 409 异常校验（仓库：`procurement-api-autotest`） | `pytest` |
+| 持续集成（CI） | GitHub Actions | 每次提交自动执行 87 个后端单测、前端构建及 Playwright UI 冒烟回归（见 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)） | Push / PR 自动触发 |
 
 ## 功能概览
 
@@ -23,8 +34,10 @@
 ## 目录结构
 
 ```text
-backend/    Spring Boot 服务端（含 Flyway 数据库脚本）
-frontend/   Vue 3 前端
+backend/            Spring Boot 服务端（含 Flyway 脚本与 87 个 JUnit 5 用例）
+frontend/           Vue 3 前端
+ui-tests/           Playwright + Page Object Web UI 自动化测试
+.github/workflows/  GitHub Actions 持续集成流水线
 docker-compose.yml
 ```
 
