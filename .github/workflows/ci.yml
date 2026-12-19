@@ -89,7 +89,7 @@ jobs:
           REDIS_PORT: 6379
         run: |
           mvn -B -f backend/pom.xml -DskipTests package
-          nohup java -jar backend/target/procurement-approval-system-1.0.0.jar > backend.log 2>&1 &
+          nohup java -jar backend/target/procurement-approval-system-1.0.0.jar </dev/null > backend.log 2>&1 &
           for i in $(seq 1 40); do
             if curl -sf -X POST http://127.0.0.1:8080/api/auth/login \
                 -H "Content-Type: application/json" \
@@ -102,18 +102,20 @@ jobs:
           cat backend.log
           exit 1
 
-      - name: Set up Node 20 & start frontend dev server
+      - name: Set up Node 20
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Start frontend
+      - name: Build and start frontend preview server
         working-directory: frontend
         run: |
           npm ci || npm install
-          nohup npx vite --host 127.0.0.1 --port 5173 > ../frontend.log 2>&1 &
+          npm run build
+          nohup npx vite preview --host 127.0.0.1 --port 5173 </dev/null > ../frontend.log 2>&1 &
           for i in $(seq 1 20); do
             if curl -sf http://127.0.0.1:5173 > /dev/null; then
+              echo "Frontend is ready"
               exit 0
             fi
             sleep 1
@@ -121,18 +123,24 @@ jobs:
           cat ../frontend.log
           exit 1
 
-      - name: Set up Python & Playwright
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Install Playwright & dependencies
+        working-directory: ui-tests
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium
+          playwright install-deps chromium || true
 
       - name: Run Playwright UI smoke tests
         working-directory: ui-tests
         env:
           UI_BASE_URL: http://127.0.0.1:5173
         run: |
-          pip install -r requirements.txt
-          playwright install --with-deps chromium
+          curl -sf http://127.0.0.1:5173 > /dev/null
           pytest -m smoke
 
       - name: Upload UI test artifacts

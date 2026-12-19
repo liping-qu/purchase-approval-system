@@ -19,10 +19,13 @@ class PurchaseRequestPage(BasePage):
             self.page.get_by_role("button", name="新建采购申请").click()
             dialog = self.page.locator(".el-dialog").filter(has_text="新建采购申请")
             expect(dialog).to_be_visible()
+            self.page.wait_for_load_state("networkidle")
 
             dialog.get_by_placeholder("请说明采购原因和用途").fill(reason)
             dialog.locator(".el-select").first.click()
-            self.page.locator(".el-select-dropdown__item").filter(has_text=product_name).first.click()
+            option = self.page.locator(".el-select-dropdown__item").filter(has_text=product_name).first
+            expect(option).to_be_visible()
+            option.click()
 
             btn_text = "提交申请" if submit else "保存草稿"
             dialog.get_by_role("button", name=btn_text).click()
