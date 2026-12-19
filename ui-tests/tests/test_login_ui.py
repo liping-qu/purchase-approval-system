@@ -1,4 +1,6 @@
 """登录页 UI 自动化用例。"""
+import re
+
 import allure
 import pytest
 from playwright.sync_api import expect
@@ -29,7 +31,7 @@ class TestLoginUI:
         login = LoginPage(tracked_page).open()
         login.login("employee", "wrong-password")
         login.expect_toast("用户名或密码错误")
-        expect(tracked_page).to_have_url("**/login")
+        expect(tracked_page).to_have_url(re.compile(r".*/login"))
 
     @allure.story("空用户名提交触发前端表单校验")
     def test_login_empty_form_validation(self, tracked_page):
@@ -40,4 +42,4 @@ class TestLoginUI:
     @allure.story("未登录直接访问受保护路由自动重定向到登录页")
     def test_unauthenticated_redirect_to_login(self, tracked_page):
         tracked_page.goto("/requests")
-        expect(tracked_page).to_have_url("**/login?redirect=%2Frequests")
+        expect(tracked_page).to_have_url(re.compile(r".*/login\?redirect=%2Frequests"))
